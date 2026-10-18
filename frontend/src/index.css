@@ -1,0 +1,516 @@
+@import 'tailwindcss';
+
+/*
+  Dark mode is a `dark` class on <html>, so the visitor controls it — not just
+  the OS. Tailwind v4 ships `dark` bound to prefers-color-scheme; this
+  re-registers the variant against the class. The selector form is the one the
+  installed tailwindcss@4.3.3 accepts (verified by building — see
+  audits/2026-10-07-ux-designer-modern-refresh.md).
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Arabic-first base. System fonts only: no webfont download, so the page renders
+  instantly and works offline.
+
+  Two token families live here:
+
+  1. Raw brand palette (brand-*, sand-*) — the identity colours. Used by the
+     gradients and by anything that must look the same in both modes.
+  2. Semantic tokens (canvas/surface/ink/line/accent/…) — what components are
+     built from. They are re-declared under `.dark` below, so a component that
+     says `bg-surface` flips with the theme instead of needing a `dark:` twin.
+*/
+@theme {
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', 'Noto Naskh Arabic', 'Noto Kufi Arabic', 'Geeza Pro', 'Segoe UI',
+    Tahoma, sans-serif;
+
+  /* ---- Brand palette (identity; both modes) ---- */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #172554;
+
+  --color-sand-50: #fafaf7;
+  --color-sand-100: #f4f3ee;
+  --color-sand-200: #e7e5db;
+  --color-sand-700: #44403c;
+
+  /* ---- Elevation ladder: page → card → band ---- */
+  --color-canvas: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-surface-2: #efece4;
+
+  /* ---- Text hierarchy ---- */
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-ink-faint: #6b6560;
+
+  /* ---- Lines ---- */
+  --color-line: #e4e1d7;
+  --color-line-strong: #8b857a; /* input borders: ≥3:1 on canvas and surface */
+
+  /* ---- Accent (brand blue, tuned per mode for legibility) ---- */
+  --color-accent: #1d4ed8; /* links, prices, active states */
+  --color-accent-hover: #1e40af;
+  --color-accent-solid: #1d4ed8; /* filled buttons */
+  --color-accent-solid-hover: #1e40af;
+  --color-on-accent: #ffffff;
+  --color-focus: #2563eb;
+
+  /* ---- Status (banners + inline field messages) ---- */
+  --color-danger-text: #b91c1c;
+  --color-danger-surface: #fef2f2;
+  --color-danger-border: #ef4444;
+  --color-success-text: #15803d;
+  --color-success-surface: #f0fdf4;
+  --color-success-border: #16a34a;
+
+  /* ---- Elevation shadows (re-tuned dark, not just "blacker") ---- */
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.05), 0 18px 32px -24px rgb(28 25 23 / 0.35);
+  --shadow-card-hover: 0 2px 4px rgb(28 25 23 / 0.06), 0 28px 48px -28px rgb(28 25 23 / 0.45);
+  --shadow-pop: 0 20px 40px -12px rgb(0 0 0 / 0.3);
+  --shadow-header: 0 1px 0 rgb(28 25 23 / 0.05), 0 10px 24px -18px rgb(28 25 23 / 0.3);
+  --shadow-btn: 0 1px 2px rgb(0 0 0 / 0.18);
+
+  /* ---- Gradients / decorative glows (hero + mid-page CTA band) ---- */
+  --gradient-hero: linear-gradient(
+    165deg,
+    var(--color-brand-100) 0%,
+    var(--color-brand-50) 38%,
+    var(--color-sand-50) 74%,
+    var(--color-canvas) 100%
+  );
+  --gradient-cta: linear-gradient(135deg, var(--color-brand-600) 0%, var(--color-brand-800) 100%);
+  /* 0.20, not 0.35: at 0.35 the disc drops .lede to 3.94:1 over brand-100 on
+     narrow viewports, inside the disc's ~260px reach (WCAG 1.4.3). */
+  --glow-a: rgb(37 99 235 / 0.20);
+  --glow-b: rgb(214 197 155 / 0.55);
+
+  /* ---- Type ramp (sizes are consumed by .display/.page-title/… below) ---- */
+  --text-display: 2.25rem;
+  --text-display-lg: 3.25rem;
+  --text-page: 1.75rem;
+  --text-page-lg: 2.25rem;
+  --text-lede: 1.125rem;
+  --text-lede-lg: 1.25rem;
+  --leading-display: 1.08;
+  --leading-display-rtl: 1.34; /* Arabic headings need room for descenders */
+  --leading-body: 1.65;
+  --leading-body-rtl: 1.8;
+}
+
+/*
+  Dark mode = the same tokens, re-declared. Unlayered on purpose: @theme lands
+  in `@layer theme`, and an unlayered rule wins over any layered one at equal
+  or lower specificity, so this single block re-points every `bg-surface`,
+  `text-ink`, `border-line`, `shadow-card`… in the app.
+*/
+.dark {
+  color-scheme: dark;
+
+  --color-canvas: #0b0e14;
+  --color-surface: #141922;
+  --color-surface-2: #1d2431;
+
+  --color-ink: #f2f4f8;
+  --color-ink-muted: #b8bfcb;
+  --color-ink-faint: #979eab;
+
+  --color-line: #272e3b;
+  --color-line-strong: #6b7488;
+
+  --color-accent: #60a5fa; /* lighter blue so links stay ≥4.5:1 on #0b0e14+ */
+  --color-accent-hover: #93c5fd;
+  --color-accent-solid: #2563eb;
+  --color-accent-solid-hover: #1d4ed8;
+  --color-on-accent: #ffffff;
+  --color-focus: #60a5fa;
+
+  --color-danger-text: #fca5a5;
+  --color-danger-surface: #2a1215;
+  --color-danger-border: #dc2626;
+  --color-success-text: #86efac;
+  --color-success-surface: #0f2317;
+  --color-success-border: #22c55e;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 20px 36px -26px rgb(0 0 0 / 0.9);
+  --shadow-card-hover: 0 2px 4px rgb(0 0 0 / 0.55), 0 30px 52px -30px rgb(0 0 0 / 1);
+  --shadow-pop: 0 24px 44px -14px rgb(0 0 0 / 0.8);
+  --shadow-header: 0 1px 0 rgb(255 255 255 / 0.06), 0 12px 24px -18px rgb(0 0 0 / 0.9);
+  --shadow-btn: 0 6px 16px -8px rgb(37 99 235 / 0.7);
+
+  --gradient-hero: linear-gradient(165deg, #0d1b33 0%, #0b1220 42%, var(--color-canvas) 100%);
+  --gradient-cta: linear-gradient(
+    135deg,
+    var(--color-brand-800) 0%,
+    var(--color-brand-900) 100%
+  );
+  --glow-a: rgb(37 99 235 / 0.45);
+  --glow-b: rgb(96 165 250 / 0.16);
+
+  /* SC 1.4.11: the dark .btn-inverse fill (#141922) sits at 2.02:1 against the
+     dark CTA band — no discernible control boundary. An *inset* ring (rather
+     than a border) gives ≥3:1 against both the band and the fill without
+     shifting the button's box between light and dark. Do not promote this to
+     a shared rule: #1d4ed8 against the light band is 1.30:1 and would break
+     the currently-passing light mode. */
+  .dark .btn-inverse {
+    box-shadow: inset 0 0 0 1px var(--color-accent), var(--shadow-btn);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    /* Keep focused controls clear of the 64px sticky header (WCAG 2.4.11). */
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Arabic is set looser than Latin; the dir attribute flips it with the language. */
+  html[dir='rtl'] body {
+    line-height: var(--leading-body-rtl);
+  }
+
+  /* Visible focus for keyboard users on every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Focus rings on the blue CTA band would vanish into the band: use on-accent. */
+  .cta-band :focus-visible {
+    outline-color: var(--color-on-accent);
+  }
+
+  /* Numbers stay LTR so prices and areas never scramble under RTL. */
+  .num,
+  input[type='number'],
+  input[type='email'],
+  input[type='tel'] {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+/*
+  Theme-switch motion: colour properties only, 150ms, and never for users who
+  asked for less motion. Specificity (0,0,1) sits below every utility and
+  component class, so anything that declares its own transition still wins.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  html *,
+  html *::before,
+  html *::after {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      fill 150ms ease,
+      outline-color 150ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html *,
+  html *::before,
+  html *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  /*
+    Type ramp. Sizes/leadings come from @theme; only two things are scoped to
+    direction, because typography rules that suit Latin do not suit Arabic:
+      - negative tracking is never applied to Arabic (it clips joins);
+      - Arabic headings get a looser line-height (descenders + diacritics).
+    Both selectors out-specify the plain class, so the media query below can
+    still change font-size without touching them.
+  */
+  .display {
+    font-size: var(--text-display);
+    line-height: var(--leading-display);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--color-ink);
+  }
+
+  .page-title {
+    font-size: var(--text-page);
+    line-height: var(--leading-display);
+    font-weight: var(--font-weight-extrabold);
+    color: var(--color-ink);
+  }
+
+  .section-title {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-display);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-ink);
+  }
+
+  .heading-3 {
+    font-size: var(--text-lg);
+    line-height: var(--leading-display);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-ink);
+  }
+
+  .lede {
+    font-size: var(--text-lede);
+    line-height: var(--leading-body);
+    color: var(--color-ink-muted);
+  }
+
+  @media (width >= 48rem) {
+    .display {
+      font-size: var(--text-display-lg);
+    }
+
+    .page-title {
+      font-size: var(--text-page-lg);
+    }
+
+    .section-title {
+      font-size: var(--text-3xl);
+    }
+
+    .heading-3 {
+      font-size: var(--text-xl);
+    }
+
+    .lede {
+      font-size: var(--text-lede-lg);
+    }
+  }
+
+  html[dir='ltr'] .display,
+  html[dir='ltr'] .page-title,
+  html[dir='ltr'] .section-title,
+  html[dir='ltr'] .heading-3 {
+    letter-spacing: var(--tracking-tight);
+  }
+
+  html[dir='rtl'] .display,
+  html[dir='rtl'] .page-title,
+  html[dir='rtl'] .section-title,
+  html[dir='rtl'] .heading-3 {
+    line-height: var(--leading-display-rtl);
+  }
+
+  html[dir='rtl'] .lede {
+    line-height: var(--leading-body-rtl);
+  }
+
+  /* Accent pill used as a section eyebrow / hero kicker. Opaque on purpose:
+     a translucent accent/10 pill dropped the eyebrow text to 3.62:1 over the
+     hero's brand-100 stop, and an opaque pill keeps on-accent at 6.7:1 over
+     any background (verified with /tmp/opencode/contrast.mjs). */
+  .eyebrow {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-accent-solid px-3 py-1 text-xs font-semibold text-on-accent;
+  }
+
+  /* ---- Surfaces ----
+     Shadows are written as box-shadow: var(--shadow-x) rather than @apply
+     shadow-x, because @apply (and shadow-* utilities) inline the token's
+     value at build time — which would make the .dark overrides dead. */
+  .card {
+    @apply rounded-xl border border-line bg-surface;
+    box-shadow: var(--shadow-card);
+    transition:
+      box-shadow 180ms ease,
+      transform 180ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .card-hover:hover,
+  .card-hover:focus-within {
+    @apply -translate-y-1;
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  /* ---- Actions ---- */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-solid px-5 py-2.5 text-sm font-semibold text-on-accent transition duration-150 hover:bg-accent-solid-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
+    box-shadow: var(--shadow-btn);
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition duration-150 hover:border-accent hover:text-accent-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* Filled CTA sitting on the blue gradient band. */
+  .btn-inverse {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-surface px-5 py-2.5 text-sm font-semibold text-accent transition duration-150 hover:bg-surface-2 active:translate-y-px;
+    box-shadow: var(--shadow-btn);
+  }
+
+  /* Larger hero/CTA sizing. Declared last in the button group so it wins over
+     both .btn and .btn-secondary inside the same layer. */
+  .btn-lg {
+    @apply px-7 py-3.5 text-base;
+  }
+
+  .link-arrow {
+    @apply inline-flex items-center gap-1 py-1.5 text-sm font-semibold text-accent transition duration-150 hover:text-accent-hover;
+  }
+
+  /* p-2.5 + a 24px lucide icon = 44×44 touch target (WCAG 2.5.5 / HIG). */
+  .icon-btn {
+    @apply rounded-lg p-2.5 text-ink-muted transition duration-150 hover:bg-accent/10 hover:text-accent-hover;
+  }
+
+  .nav-link {
+    @apply rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition duration-150 hover:bg-accent/10 hover:text-accent-hover;
+  }
+
+  .nav-link-active {
+    @apply bg-accent/10 font-semibold text-accent;
+  }
+
+  /* ---- Forms ---- */
+  .input {
+    @apply w-full min-h-11 rounded-lg border border-line-strong bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-focus focus:ring-2 focus:ring-focus/25 disabled:opacity-60;
+  }
+
+  /* Dual range slider: two stacked native inputs share one track (drawn by
+     the component). The inputs are transparent; only the thumbs are
+     interactive, so a track click never jumps the value. */
+  .range {
+    @apply pointer-events-none absolute inset-x-0 top-0 h-full w-full appearance-none bg-transparent;
+  }
+
+  .range::-webkit-slider-thumb {
+    @apply pointer-events-auto h-4 w-4 appearance-none rounded-full border-2 border-surface bg-accent-solid shadow;
+    margin-top: 4px; /* (24px input − 16px thumb) ÷ 2 */
+  }
+
+  .range::-moz-range-thumb {
+    @apply pointer-events-auto h-4 w-4 rounded-full border-2 border-surface bg-accent-solid shadow;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink-muted;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm text-danger-text;
+  }
+
+  .field-success {
+    @apply mt-1.5 text-sm text-success-text;
+  }
+
+  .banner-error {
+    @apply rounded-lg border border-danger-border bg-danger-surface px-4 py-3 text-sm font-medium text-danger-text;
+  }
+
+  .banner-success {
+    @apply rounded-2xl border border-success-border bg-success-surface p-8 text-center;
+  }
+
+  .range-group {
+    @apply rounded-xl border border-line p-4;
+  }
+
+  .range-group legend {
+    @apply px-1 text-sm font-medium text-ink-muted;
+  }
+
+  /* ---- Empty / loading / error states ---- */
+  .state-card {
+    @apply flex flex-col items-center justify-center gap-2 rounded-xl border border-line bg-surface p-10 text-center;
+    box-shadow: var(--shadow-card);
+  }
+
+  .state-icon {
+    @apply mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent;
+  }
+
+  .state-title {
+    @apply text-lg font-semibold text-ink;
+  }
+
+  .state-text {
+    @apply text-sm text-ink-faint;
+  }
+
+  /* ---- Section furniture ---- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    /* Isolate so the glow discs can take z-index:-1 and stay *behind* the
+       content. Without this they paint in tree order — ::after lands above
+       the CTA row and drops its text below AA (WCAG 1.4.3). */
+    isolation: isolate;
+    background-image: var(--gradient-hero);
+  }
+
+  /* Decorative depth only: two blurred discs, no images, no dependencies. */
+  .hero::before,
+  .hero::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    border-radius: 9999px;
+    filter: blur(72px);
+    pointer-events: none;
+  }
+
+  .hero::before {
+    width: 24rem;
+    height: 24rem;
+    top: -7rem;
+    inset-inline-start: -6rem;
+    background: var(--glow-a);
+  }
+
+  .hero::after {
+    width: 26rem;
+    height: 26rem;
+    bottom: -10rem;
+    inset-inline-end: -5rem;
+    background: var(--glow-b);
+  }
+
+  .cta-band {
+    background-image: var(--gradient-cta);
+    color: var(--color-on-accent);
+  }
+
+  .cta-band .section-title,
+  .cta-band .lede {
+    color: var(--color-on-accent);
+  }
+
+  /* Header gains definition once the page scrolls under it. Class (not the
+     shadow-header utility) so the value stays a var() the .dark block can
+     retune. */
+  .header-scrolled {
+    box-shadow: var(--shadow-header);
+  }
+
+  /* Icon chip floating over gallery media. p-3 + a 20px icon = 44×44 target. */
+  .overlay-btn {
+    @apply rounded-full bg-surface/90 p-3 text-ink transition-colors duration-150 hover:bg-surface;
+    box-shadow: var(--shadow-card);
+  }
+}
