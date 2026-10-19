@@ -237,8 +237,8 @@ export const api = {
     );
   },
 
-  propertyTypes() {
-    return unwrap('/api/property-types');
+  propertyTypes(available = false) {
+    return unwrap(`/api/property-types${queryString({ available: available || undefined })}`);
   },
 
   filterMeta() {

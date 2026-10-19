@@ -3,7 +3,6 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Property;
-use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -12,7 +11,8 @@ use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * Latest listings, newest first — the dashboard's "what did I just post"
- * view, with a one-click jump into the edit form.
+ * view. Read-only: editing happens on the properties list, so the rows
+ * carry no actions and every column is sortable like the main table.
  */
 class RecentListingsWidget extends TableWidget
 {
@@ -35,35 +35,38 @@ class RecentListingsWidget extends TableWidget
 
                 TextColumn::make('title')
                     ->label(__('admin.table.title'))
-                    ->limit(40),
+                    ->limit(40)
+                    ->sortable(),
 
                 TextColumn::make('propertyType.name_ar')
                     ->label(__('admin.table.type'))
-                    ->badge(),
+                    ->badge()
+                    ->sortable(),
 
                 TextColumn::make('governorate.name_ar')
                     ->label(__('admin.table.governorate'))
-                    ->placeholder('—'),
+                    ->placeholder('—')
+                    ->sortable(),
 
                 TextColumn::make('price')
                     ->label(__('admin.table.price'))
+                    ->sortable()
                     ->extraAttributes(['class' => 'admin-num'])
                     ->formatStateUsing(fn (string $state): string => number_format((float) $state).' JOD'),
 
                 TextColumn::make('is_published')
                     ->label(__('admin.table.status'))
                     ->badge()
+                    ->sortable()
                     ->formatStateUsing(fn (bool $state): string => $state ? __('admin.table.published') : __('admin.table.draft'))
                     ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
 
                 TextColumn::make('views_count')
                     ->label(__('admin.table.views'))
-                    ->numeric(),
+                    ->numeric()
+                    ->sortable(),
             ])
-            ->defaultSort('created_at', 'desc')
-            ->recordActions([
-                EditAction::make(),
-            ]);
+            ->defaultSort('created_at', 'desc');
     }
 
     protected function getTableHeading(): string|Htmlable|null

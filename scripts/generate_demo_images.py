@@ -171,10 +171,17 @@ def main():
                 img = building_scene(idx, label, variant)
             else:
                 img = land_scene(idx, label, variant, cultivated=(kind == "farm"))
-            path = OUT / f"p{idx}-{variant}.jpg"
-            img.save(path, "JPEG", quality=82, optimize=True)
+            # D3 (demo-only, 2026-10-15): convert in the generator, the single
+            # deterministic source — not a build step, not on-upload.
+            path = OUT / f"p{idx}-{variant}.webp"
+            img.save(path, "WEBP", quality=82, method=6)
+            # 480px sibling for srcset (Property::imageVariants derives it by
+            # path convention; base + sibling are always written together).
+            img.resize((W // 2, H // 2), Image.LANCZOS).save(
+                OUT / f"p{idx}-{variant}-480.webp", "WEBP", quality=82, method=6
+            )
             total += 1
-    print(f"wrote {total} images to {OUT}")
+    print(f"wrote {total} base images + {total} -480 siblings to {OUT}")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Properties\Pages\EditProperty;
 use App\Filament\Resources\Properties\Schemas\PropertyForm;
 use App\Models\DlsLocation;
 use App\Models\Governorate;
@@ -10,6 +11,7 @@ use App\Models\User;
 use Database\Seeders\GovernorateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -312,5 +314,61 @@ class DlsImportTest extends TestCase
             ->get('/admin/properties/'.$property->slug.'/edit')
             ->assertSuccessful()
             ->assertSee('DLS governorate');
+    }
+
+    /**
+     * `->default()` only fills a field that has no state, so on edit it never
+     * runs for the four DLS selects (they are not columns and arrive empty).
+     * This asserts the actual fill state, which the render test above cannot
+     * see — it only checks that the label renders.
+     *
+     * The fixture is built inline rather than via `dls:import` so the test
+     * stays fast and hermetic — it needs a single cascade row, not the 12k-row
+     * bulk import (which lives at storage/app/private/dls/tablecodingvillages.xlsx).
+     */
+    public function test_editing_a_property_prefills_the_form_only_dls_fields(): void
+    {
+        $this->seed(GovernorateSeeder::class);
+        $admin = User::factory()->admin()->create();
+
+        $governorate = Governorate::firstOrFail();
+        DlsLocation::create([
+            'dls_governorate' => 'محافظة الزرقاء',
+            'district' => 'اراضي الرصيفه',
+            'village' => 'الرصيفه',
+            'village_code' => 382,
+            'basin' => 'عوجان الشرقي',
+            'basin_number' => 1,
+            'neighborhood' => 'جدول الأحياء',
+            'neighborhood_number' => 0,
+            'governorate_id' => $governorate->id,
+        ]);
+
+        $property = Property::factory()->create(PropertyForm::resolveDls([
+            'title' => 'Prefill smoke test',
+            'slug' => 'dls-prefill-smoke-test',
+            'governorate_id' => $governorate->id,
+            'dls_governorate' => 'محافظة الزرقاء',
+            'dls_district' => 'اراضي الرصيفه',
+            'dls_village' => '382',
+            'dls_basin' => '1|عوجان الشرقي',
+            'dls_neighborhood' => '0|جدول الأحياء',
+        ]));
+
+        $expected = PropertyForm::prefillDls($property);
+        $this->assertNotEmpty($expected, 'Fixture must prefill a full cascade.');
+
+        $this->actingAs($admin)
+            ->withSession(['locale' => 'en']);
+
+        // Filament resolves the edit record by route key (Property::getRouteKeyName = slug).
+        Livewire::test(EditProperty::class, ['record' => $property->slug])
+            ->assertFormSet([
+                'dls_governorate' => $expected['dls_governorate'],
+                'dls_district' => $expected['dls_district'],
+                'dls_village' => $expected['dls_village'],
+                'dls_basin' => $expected['dls_basin'],
+                'dls_neighborhood' => $expected['dls_neighborhood'],
+            ]);
     }
 }

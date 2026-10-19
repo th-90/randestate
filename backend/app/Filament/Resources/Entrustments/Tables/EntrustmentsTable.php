@@ -33,7 +33,7 @@ class EntrustmentsTable
                     ->badge()
                     ->color(fn (string $state): string => $state === 'rent' ? 'info' : 'success'),
                 TextColumn::make('description')->label('Details')->limit(50)->wrap()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->label('Received')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label('Received')->dateTime()->sortable(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

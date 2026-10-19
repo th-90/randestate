@@ -22,7 +22,7 @@ class ContactsTable
                 TextColumn::make('phone')->label('Phone')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('subject')->label('Subject')->limit(40)->searchable(),
                 TextColumn::make('message')->label('Message')->limit(60)->wrap()->tooltip(fn ($record) => $record->message),
-                TextColumn::make('created_at')->label('Received')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label('Received')->dateTime()->sortable(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

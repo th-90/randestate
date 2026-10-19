@@ -33,10 +33,10 @@ const PRICE_MAX_FALLBACK = 500_000;
 const AREA_MAX_FALLBACK = 10_000;
 
 export function FilterBar({ filters, onChange }) {
-  // Only locations that actually have published properties are offered, so a
-  // pick can never be a dead end.
+  // Only locations and land types that actually have published properties
+  // are offered, so a pick can never be a dead end.
   const { data: governorates } = useGovernorates(true);
-  const { data: propertyTypes } = usePropertyTypes();
+  const { data: propertyTypes } = usePropertyTypes(true);
   const { data: meta } = useFilterMeta();
   const { t } = useI18n();
 

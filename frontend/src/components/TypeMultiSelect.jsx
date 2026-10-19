@@ -8,8 +8,9 @@ import { localName, useI18n } from "../lib/i18n";
  * Native semantics replace the previous role="listbox"/role="option" panel,
  * which nested interactive checkboxes inside options (invalid ARIA) and needed
  * a hand-rolled outside-click/Escape effect. The browser owns open/close and
- * focus now; the panel stays open until the summary is clicked again, which
- * suits a multi-select.
+ * focus; focus leaving the widget closes it so the absolute panel can never
+ * stay open over the controls below (WCAG 2.4.11, 2026-10-15 audit #1) —
+ * toggling checkboxes never moves focus out, so multi-select is unaffected.
  */
 export function TypeMultiSelect({ types, value, onChange }) {
   const { t } = useI18n();
@@ -27,7 +28,14 @@ export function TypeMultiSelect({ types, value, onChange }) {
         : t("filter.selectedCount", { count: selected.length });
 
   return (
-    <details className="group relative">
+    <details
+      className="group relative"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          e.currentTarget.open = false;
+        }
+      }}
+    >
       <summary className="input flex cursor-pointer list-none items-center justify-between gap-2 text-start [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 items-center gap-2">
           <Filter aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" />

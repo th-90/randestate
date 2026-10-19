@@ -32,7 +32,7 @@ class PropertyRequestsTable
                 TextColumn::make('min_size')->label('Area from')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('max_size')->label('Area to')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('message')->label('Message')->limit(50)->wrap()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->label('Received')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label('Received')->dateTime()->sortable(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

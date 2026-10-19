@@ -25,6 +25,12 @@ class NewsletterResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Leads';
 
+    /** No New button: the create page does not exist and subscribers only arrive from the public forms. */
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
     public static function table(Table $table): Table
     {
         return NewslettersTable::configure($table);

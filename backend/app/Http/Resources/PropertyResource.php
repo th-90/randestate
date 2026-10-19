@@ -29,6 +29,9 @@ class PropertyResource extends JsonResource
             'bathrooms' => $this->bathrooms,
             'image' => $this->image_url,
             'images' => $this->galleryUrls(),
+            // Cast so an empty map serialises as `{}` (object), never `[]` —
+            // the field's JSON type must not flip between rows.
+            'image_variants' => (object) $this->imageVariants(),
             'village' => $this->village,
             'basin' => $this->basin,
             'neighborhood' => $this->neighborhood,

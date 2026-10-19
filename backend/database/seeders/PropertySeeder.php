@@ -16,9 +16,10 @@ use Illuminate\Database\Seeder;
  *
  * Fully deterministic — fixed slugs, titles and prices — and idempotent
  * (keyed on title, a re-seed updates in place). Cover and gallery paths point
- * at frontend/public/properties/p{n}-{v}.jpg; keep that numbering in sync
- * with the image generator (see scripts/generate_demo_images.py in the repo
- * root of the generator run — files are committed under frontend/public).
+ * at frontend/public/properties/p{n}-{v}.webp (WebP since the 2026-10-15 D3
+ * decision); keep that numbering in sync with the image generator —
+ * scripts/generate_demo_images.py — which writes the base and its -480
+ * srcset sibling together.
  */
 class PropertySeeder extends Seeder
 {
@@ -84,12 +85,14 @@ class PropertySeeder extends Seeder
             // DLS cadastral reference for the governorate — deterministic pick
             // by listing index so a re-seed is stable. Gives the public DLS
             // filter (governorate → district → village → basin) real data to
-            // offer instead of an empty cascade.
+            // offer instead of an empty cascade. Neighborhood comes from the
+            // same registry row so the admin edit form can rebuild the full
+            // cascade (a name without its number leaves prefillDls empty).
             $dlsRows = DlsLocation::where('governorate_id', $govId)
                 ->orderBy('district')
                 ->orderBy('village')
                 ->orderBy('basin')
-                ->get(['district', 'village', 'village_code', 'basin', 'basin_number']);
+                ->get(['district', 'village', 'village_code', 'basin', 'basin_number', 'neighborhood', 'neighborhood_number']);
 
             $dls = $dlsRows[$i % max(1, $dlsRows->count())] ?? null;
 
@@ -121,12 +124,13 @@ class PropertySeeder extends Seeder
                     'bedrooms' => $row['beds'],
                     'bathrooms' => $row['baths'],
                     'property_type_id' => $typeId,
-                    'image' => "/properties/p{$n}-1.jpg",
-                    'images' => ["/properties/p{$n}-2.jpg", "/properties/p{$n}-3.jpg"],
+                    'image' => "/properties/p{$n}-1.webp",
+                    'images' => ["/properties/p{$n}-2.webp", "/properties/p{$n}-3.webp"],
                     'governorate_id' => $govId,
                     'directorate_id' => $directorateId,
                     'village' => $dls?->village ?? $row['hood'],
-                    'neighborhood' => $row['hood'],
+                    'neighborhood' => $dls?->neighborhood ?? $row['hood'],
+                    'neighborhood_number' => $dls?->neighborhood_number,
                     'basin' => $dls?->basin,
                     'dls_district' => $dls?->district,
                     'village_code' => $dls?->village_code,

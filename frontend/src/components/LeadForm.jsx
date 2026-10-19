@@ -39,6 +39,16 @@ export function useLeadSubmit(path, idPrefix = '') {
     }
   }
 
+  // The form-level banner sits above the form; without this the submitter
+  // clicks at the bottom, sees nothing happen, and the error stays off-screen.
+  // Field errors and the success banner don't need it — both move focus, and
+  // the browser scrolls the focused element into view itself.
+  useEffect(() => {
+    if (formError) {
+      window.scrollTo(0, 0);
+    }
+  }, [formError]);
+
   // Move focus to the first invalid field so keyboard and screen-reader
   // users hear the error instead of silence (WCAG 3.3.1). Field ids are the
   // backend error keys, so the lookup is direct — prefixed when several forms

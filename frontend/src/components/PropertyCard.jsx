@@ -3,6 +3,7 @@ import { MapPin, Ruler, BedDouble, Bath } from 'lucide-react';
 import { formatPrice, formatArea, CURRENCY } from '../lib/format';
 import { localized, useI18n } from '../lib/i18n';
 import { locationChain } from '../lib/location';
+import { srcSetFor } from '../lib/image';
 
 export function PropertyCard({ property }) {
   const { t } = useI18n();
@@ -19,6 +20,8 @@ export function PropertyCard({ property }) {
           {property.image ? (
             <img
               src={property.image}
+              srcSet={srcSetFor(property.image, property.image_variants)}
+              sizes="(min-width:1024px) 357px, (min-width:640px) 50vw, 100vw"
               alt={localized(property.title, property.title_en)}
               loading="lazy"
               className="h-full w-full object-cover transition duration-300 group-hover:scale-105"

@@ -95,6 +95,20 @@ class LocationApiTest extends TestCase
             ->assertJsonPath('data.0.name_ar', 'أرض سكنية');
     }
 
+    public function test_available_property_types_excludes_those_without_published_properties(): void
+    {
+        $withProperty = PropertyType::factory()->create();
+        $unpublishedOnly = PropertyType::factory()->create();
+        Property::factory()->create(['property_type_id' => $withProperty->id]);
+        Property::factory()->unpublished()->create(['property_type_id' => $unpublishedOnly->id]);
+
+        $response = $this->getJson('/api/property-types?available=1');
+
+        $response->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $withProperty->id);
+    }
+
     public function test_it_lists_dls_districts_for_a_governorate(): void
     {
         $governorate = Governorate::factory()->create();

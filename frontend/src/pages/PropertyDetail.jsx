@@ -87,7 +87,12 @@ export function PropertyDetail() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <div>
-          <Gallery cover={property.image} images={property.images} alt={property.title} />
+          <Gallery
+            cover={property.image}
+            images={property.images}
+            image_variants={property.image_variants}
+            alt={property.title}
+          />
 
           <div className="mt-6">
             <h2 className="heading-3">{t('detail.heading')}</h2>

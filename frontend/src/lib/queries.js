@@ -12,7 +12,7 @@ export const queryKeys = {
     ['dls-villages', governorateId, district, available],
   dlsBasins: (governorateId, district, villageCode, available = false) =>
     ['dls-basins', governorateId, district, villageCode, available],
-  propertyTypes: () => ['property-types'],
+  propertyTypes: (available = false) => ['property-types', available],
   filterMeta: () => ['filters', 'meta'],
   siteSettings: () => ['site-settings'],
 };
@@ -84,10 +84,10 @@ export function useDlsBasins(governorateId, district, villageCode, available = f
   });
 }
 
-export function usePropertyTypes() {
+export function usePropertyTypes(available = false) {
   return useQuery({
-    queryKey: queryKeys.propertyTypes(),
-    queryFn: () => api.propertyTypes(),
+    queryKey: queryKeys.propertyTypes(available),
+    queryFn: () => api.propertyTypes(available),
     staleTime: 10 * 60 * 1000,
   });
 }

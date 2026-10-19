@@ -107,7 +107,7 @@ class PropertyForm
                                     ->options(fn (): array => self::governorateOptions())
                                     ->native(false)
                                     ->live()
-                                    ->afterStateUpdated(fn (Set $set) => self::clearBelow($set, [
+                                    ->afterStateUpdated(fn (Set $set, $old) => self::clearBelow($set, $old, [
                                         'dls_district', 'dls_village', 'dls_basin', 'dls_neighborhood',
                                     ]))
                                     ->required(fn (?Property $record) => $record === null)
@@ -120,7 +120,7 @@ class PropertyForm
                                     ->searchable()
                                     ->live()
                                     ->disabled(fn (Get $get): bool => blank($get('dls_governorate')))
-                                    ->afterStateUpdated(fn (Set $set) => self::clearBelow($set, [
+                                    ->afterStateUpdated(fn (Set $set, $old) => self::clearBelow($set, $old, [
                                         'dls_village', 'dls_basin', 'dls_neighborhood',
                                     ]))
                                     ->required(fn (?Property $record) => $record === null)
@@ -132,7 +132,7 @@ class PropertyForm
                                     ->native(false)
                                     ->searchable()
                                     ->live()
-                                    ->afterStateUpdated(fn (Set $set) => self::clearBelow($set, [
+                                    ->afterStateUpdated(fn (Set $set, $old) => self::clearBelow($set, $old, [
                                         'dls_basin', 'dls_neighborhood',
                                     ]))
                                     ->disabled(fn (Get $get): bool => blank($get('dls_governorate')) || blank($get('dls_district')))
@@ -146,7 +146,9 @@ class PropertyForm
                                     ->searchable()
                                     ->live()
                                     ->disabled(fn (Get $get): bool => blank($get('dls_governorate')) || blank($get('dls_district')) || blank($get('dls_village')))
-                                    ->afterStateUpdated(fn (Set $set) => $set('dls_neighborhood', null))
+                                    ->afterStateUpdated(fn (Set $set, $old) => self::clearBelow($set, $old, [
+                                        'dls_neighborhood',
+                                    ]))
                                     ->required(fn (?Property $record) => $record === null)
                                     ->default(fn (?Property $record) => self::prefillDls($record)['dls_basin'] ?? null),
 
@@ -504,10 +506,19 @@ class PropertyForm
      * A parent changed: blank every child so a stale pick can never be
      * submitted against new parent values.
      *
+     * Filament also fires `afterStateUpdated` while it applies defaults on the
+     * first hydration of an edit form, where `old` is still null. That is not a
+     * user change, so it must not wipe the children prefilled from the stored
+     * cascade — only a genuine re-pick (a non-null previous value) clears below.
+     *
      * @param  array<int, string>  $fields
      */
-    private static function clearBelow(Set $set, array $fields): void
+    private static function clearBelow(Set $set, mixed $old, array $fields): void
     {
+        if (blank($old)) {
+            return;
+        }
+
         foreach ($fields as $field) {
             $set($field, null);
         }

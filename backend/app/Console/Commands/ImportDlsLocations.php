@@ -14,7 +14,7 @@ use ZipArchive;
 class ImportDlsLocations extends Command
 {
     protected $signature = 'dls:import
-        {--path= : Path to tablecodingvillages.xlsx (defaults to the project root)}';
+        {--path= : Path to tablecodingvillages.xlsx (defaults to storage/app/private/dls)}';
 
     protected $description = 'Import the DLS table/village registry from tablecodingvillages.xlsx';
 
@@ -22,7 +22,7 @@ class ImportDlsLocations extends Command
 
     public function handle(): int
     {
-        $path = $this->option('path') ?: base_path('../tablecodingvillages.xlsx');
+        $path = $this->option('path') ?: storage_path('app/private/dls/tablecodingvillages.xlsx');
 
         if (! is_file($path)) {
             $this->error("DLS file not found: {$path}");

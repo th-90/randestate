@@ -52,10 +52,19 @@ class LocationController extends Controller
         return DirectorateResource::collection($directorates);
     }
 
-    public function propertyTypes(): AnonymousResourceCollection
+    public function propertyTypes(Request $request): AnonymousResourceCollection
     {
+        // ?available=1 restricts the list to types that actually have
+        // published properties, so the filter never offers a dead end —
+        // the same rule the location selects below already follow.
+        $available = $request->boolean('available');
+
         return PropertyTypeResource::collection(
-            PropertyType::query()->where('is_active', true)->orderBy('name_ar')->get()
+            PropertyType::query()
+                ->where('is_active', true)
+                ->when($available, fn ($q) => $q->whereHas('properties', fn ($p) => $p->published()))
+                ->orderBy('name_ar')
+                ->get()
         );
     }
 

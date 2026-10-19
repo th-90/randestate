@@ -131,7 +131,12 @@ export function App() {
         <div className="flex min-h-screen flex-col">
           <SkipLink />
           <Header />
-          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          {/* No outline-none: the global :focus-visible rule must survive here
+              so keyboard route-changes and the skip link show where focus
+              landed (WCAG 2.4.7, 2026-10-15 audit #3). Browsers suppress
+              :focus-visible after pointer interaction, so mouse navigation
+              stays visually quiet. */}
+          <main id="main" tabIndex={-1} className="flex-1">
             <ErrorBoundary>
               <Suspense fallback={<RouteFallback />}>
                 <Routes>

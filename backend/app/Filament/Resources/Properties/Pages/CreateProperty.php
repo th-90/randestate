@@ -15,4 +15,13 @@ class CreateProperty extends CreateRecord
     {
         return PropertyForm::resolveDls($data);
     }
+
+    /**
+     * After a successful create, come back to an empty form — a fresh
+     * listing, not the previous one's data still sitting in the fields.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return static::getResource()::getUrl('create');
+    }
 }

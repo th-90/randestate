@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useI18n } from '../lib/i18n';
 import { directionalIcons } from '../lib/direction';
+import { srcSetFor } from '../lib/image';
 
 /** Accessible gallery: the cover photo leads, thumbnails + arrows navigate. */
-export function Gallery({ cover, images, alt }) {
+export function Gallery({ cover, images, image_variants, alt }) {
   const [index, setIndex] = useState(0);
   const { lang, t } = useI18n();
 
@@ -33,7 +34,13 @@ export function Gallery({ cover, images, alt }) {
   return (
     <figure>
       <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-surface-2">
-        <img src={current} alt={alt} className="h-full w-full object-cover" />
+        <img
+          src={current}
+          srcSet={srcSetFor(current, image_variants)}
+          sizes="(min-width:1024px) 728px, 100vw"
+          alt={alt}
+          className="h-full w-full object-cover"
+        />
         {/* alt is identical for every frame, so the swap alone changes nothing
             in the accessibility tree — announce position instead (WCAG 4.1.3).
             Not on <figure>: that would re-announce the whole gallery. */}
@@ -76,7 +83,13 @@ export function Gallery({ cover, images, alt }) {
               }`}
               onClick={() => setIndex(i)}
             >
-              <img src={src} alt="" className="h-full w-full object-cover" />
+              <img
+                src={src}
+                srcSet={srcSetFor(src, image_variants)}
+                sizes="96px"
+                alt=""
+                className="h-full w-full object-cover"
+              />
             </button>
           ))}
         </div>

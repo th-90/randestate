@@ -225,6 +225,43 @@ class PropertyApiTest extends TestCase
             ->assertJsonPath('data.image', 'https://cdn.example.com/land/plot-7.jpg');
     }
 
+    public function test_it_exposes_responsive_variants_keyed_by_the_exact_image_urls(): void
+    {
+        // Demo images are generated as base + `-480` siblings; the map keys
+        // must match the `image`/`images` strings exactly (contract:
+        // audits/2026-10-15-api-designer-responsive-images.md).
+        $property = Property::factory()->create([
+            'image' => '/properties/p15-1.jpg',
+            'images' => ['/properties/p15-1.jpg', '/properties/p15-2.jpg'],
+        ]);
+
+        $response = $this->getJson('/api/properties/'.$property->slug);
+
+        $response->assertOk();
+        $this->assertSame([
+            '/properties/p15-1.jpg' => ['480' => '/properties/p15-1-480.jpg', '960' => '/properties/p15-1.jpg'],
+            '/properties/p15-2.jpg' => ['480' => '/properties/p15-2-480.jpg', '960' => '/properties/p15-2.jpg'],
+        ], $response->json('data.image_variants'));
+    }
+
+    public function test_uploads_without_variants_get_an_empty_variant_object(): void
+    {
+        // Real Filament uploads have ULID names and no variants; they must get
+        // an empty *object* (never `[]`, never a guessed -480 URL).
+        $property = Property::factory()->create([
+            'image' => 'properties/cover.jpg',
+            'images' => [],
+        ]);
+
+        $response = $this->getJson('/api/properties/'.$property->slug);
+
+        $response->assertOk();
+
+        $payload = json_decode($response->getContent());
+        $this->assertIsObject($payload->data->image_variants);
+        $this->assertEquals([], (array) $payload->data->image_variants);
+    }
+
     public function test_a_listing_without_media_returns_nulls_rather_than_raw_paths(): void
     {
         $property = Property::factory()->create(['image' => null, 'images' => []]);
