@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Newsletters;
 
+use App\Filament\Concerns\HasUnreadLeadBadge;
 use App\Filament\Concerns\TranslatedModelLabels;
 use App\Filament\Resources\Newsletters\Pages\ListNewsletters;
 use App\Filament\Resources\Newsletters\Tables\NewslettersTable;
@@ -15,6 +16,7 @@ use UnitEnum;
 
 class NewsletterResource extends Resource
 {
+    use HasUnreadLeadBadge;
     use TranslatedModelLabels;
 
     protected static ?string $model = Newsletter::class;

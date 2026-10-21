@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Entrustments;
 
+use App\Filament\Concerns\HasUnreadLeadBadge;
 use App\Filament\Concerns\TranslatedModelLabels;
 use App\Filament\Resources\Entrustments\Pages\ListEntrustments;
 use App\Filament\Resources\Entrustments\Tables\EntrustmentsTable;
@@ -15,6 +16,7 @@ use UnitEnum;
 
 class EntrustmentResource extends Resource
 {
+    use HasUnreadLeadBadge;
     use TranslatedModelLabels;
 
     protected static ?string $model = Entrustment::class;

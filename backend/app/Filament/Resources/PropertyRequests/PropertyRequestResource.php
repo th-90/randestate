@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PropertyRequests;
 
+use App\Filament\Concerns\HasUnreadLeadBadge;
 use App\Filament\Concerns\TranslatedModelLabels;
 use App\Filament\Resources\PropertyRequests\Pages\ListPropertyRequests;
 use App\Filament\Resources\PropertyRequests\Tables\PropertyRequestsTable;
@@ -15,6 +16,7 @@ use UnitEnum;
 
 class PropertyRequestResource extends Resource
 {
+    use HasUnreadLeadBadge;
     use TranslatedModelLabels;
 
     protected static ?string $model = PropertyRequest::class;

@@ -126,3 +126,47 @@ route change, RTL/language toggle on detail + forms.
 - `npm run build` → `✓ built in 459ms`
 - Browser scripts (temp, `/tmp/opencode/`): `repro-filter.mjs`,
   `verify-fixes.mjs` → `ALL CHECKS PASS`
+
+## Header: logo and toggles follow the language direction
+
+`Header.jsx` forced `dir="rtl"` on the header row so the logo stayed at the
+right edge and the toggles at the left in *both* languages. The owner wanted the
+opposite: the logo and toggles swap sides with the language, while the nav
+labels translate in place.
+
+Removed the hardcoded `dir="rtl"`; the row now inherits the page direction that
+`i18n.jsx:409` already sets (`rtl` for Arabic, `ltr` for English).
+
+Verified at 1440px:
+
+| | logo x | nav first → last | toggle x |
+|---|---|---|---|
+| Arabic | 995 (right) | 778 → 454 (RTL) | 208 (left) |
+| English | 160 (left) | 653 → 954 (LTR) | 1136 (right) |
+
+Nav labels still translate in place (`الرئيسية…اتصل بنا` ↔ `Home…Contact us`) on
+both the desktop nav and the mobile menu. Reading order follows the language in
+both. `npm run build` passes.
+
+### Correction: logo and toggles fixed, nav follows the language
+
+The previous entry had it backwards. The owner wants the logo and the toggles
+**fixed** in both languages (logo right, toggles left) and only the **nav tabs**
+to follow the language.
+
+Restored `dir="rtl"` on the header row (pins logo + toggles) and gave the `<nav>`
+its own `dir={lang === 'ar' ? 'rtl' : 'ltr'}` so the tabs read right-to-left in
+Arabic and left-to-right in English.
+
+Verified at 1440px:
+
+| | logo right edge | toggle left | nav dir | nav order |
+|---|---|---|---|---|
+| Arabic | 1280 | 208 | rtl | الرئيسية → اتصل بنا |
+| English | 1280 | 208 | ltr | Home → Contact us |
+
+Logo and toggles are pixel-identical in both languages; only the nav moves.
+Labels translate in place on desktop and mobile. `npm run build` passes.
+
+Note: the logo's *left* edge still differs (995 vs 875) because the English site
+name is 120px longer. Its right edge — the pinned one — is identical.

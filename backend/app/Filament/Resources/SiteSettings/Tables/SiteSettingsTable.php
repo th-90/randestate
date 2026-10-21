@@ -14,19 +14,20 @@ class SiteSettingsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('setting_key')
-                    ->label('Key')
+                    ->label(__('admin.columns.key'))
                     ->searchable()
                     ->sortable()
                     ->badge(),
 
                 TextColumn::make('setting_value')
-                    ->label('Value')
+                    ->label(__('admin.columns.value'))
                     ->limit(60)
                     ->wrap(),
 
-                TextColumn::make('updated_at')->label('Updated')->dateTime()->sortable(),
+                TextColumn::make('updated_at')->label(__('admin.columns.updated'))->dateTime()->sortable(),
             ])
             ->recordActions([
                 EditAction::make(),

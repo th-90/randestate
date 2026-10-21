@@ -59,6 +59,7 @@ return [
     ],
 
     'stats' => [
+        'new_count' => ':count جديد',
         'listings' => 'العقارات',
         'published_count' => ':count منشور',
         'featured' => 'المميزة',
@@ -75,6 +76,7 @@ return [
 
     'table' => [
         'recent' => 'أحدث العقارات',
+        'id' => 'الرقم',
         'photo' => 'صورة',
         'title' => 'العنوان',
         'type' => 'النوع',
@@ -130,6 +132,69 @@ return [
         'group' => 'تبديل اللغة',
         'switch_en' => 'تبديل اللغة إلى الإنجليزية',
         'switch_ar' => 'تبديل اللغة إلى العربية',
+    ],
+
+    'notifications' => [
+        'view' => 'عرض',
+        'new_message' => 'رسالة جديدة',
+        'new_subscriber' => 'مشترك جديد',
+        'new_land_offer' => 'عرض أرض جديد',
+        'new_property_request' => 'طلب عقار جديد',
+    ],
+
+    'pagination' => [
+        'previous' => 'السابق',
+        'next' => 'التالي',
+    ],
+
+    /* Units appended to numeric cells. Kept separate from the column headers
+       so a unit can change without touching the label. */
+    'units' => [
+        'currency' => 'د.أ',
+        'area' => 'م²',
+    ],
+
+    /* Table column headers. Keys are shared across resources — "Name",
+       "Type" and "Governorate" appear in several tables. */
+    'columns' => ['active' => 'مفعّل',
+        'added' => 'أُضيف',
+        'area' => 'المساحة',
+        'area_from' => 'المساحة من',
+        'area_to' => 'المساحة إلى',
+        'area_m2' => 'المساحة (م²)',
+        'basin' => 'الحوض',
+        'details' => 'التفاصيل',
+        'directorate' => 'المديرية',
+        'directorates' => 'المديريات',
+        'district' => 'المنطقة',
+        'email' => 'البريد الإلكتروني',
+        'featured' => 'مميّز',
+        'governorate' => 'المحافظة',
+        'key' => 'المفتاح',
+        'listings' => 'العقارات',
+        'location' => 'الموقع',
+        'mark_as_read' => 'تعليم كمقروء',
+        'message' => 'الرسالة',
+        'name' => 'الاسم',
+        'name_ar' => 'الاسم (عربي)',
+        'name_en' => 'الاسم (إنجليزي)',
+        'phone' => 'الهاتف',
+        'photo' => 'الصورة',
+        'plot' => 'القطعة',
+        'price' => 'السعر',
+        'price_from' => 'السعر من',
+        'price_to' => 'السعر إلى',
+        'published' => 'منشور',
+        'received' => 'تاريخ الاستلام',
+        'service' => 'الخدمة',
+        'subject' => 'الموضوع',
+        'subscribed' => 'تاريخ الاشتراك',
+        'title' => 'العنوان',
+        'type' => 'النوع',
+        'updated' => 'آخر تحديث',
+        'value' => 'القيمة',
+        'views' => 'المشاهدات',
+        'village' => 'القرية',
     ],
 
 ];

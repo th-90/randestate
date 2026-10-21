@@ -265,6 +265,15 @@
         color: var(--admin-band-muted);
     }
 
+    /* Arabic reads right-to-left. The panel's `dir` stays ltr (see
+       lang/vendor/filament-panels/ar/layout.php), so `lang` is the signal. */
+    html[lang="ar"] .admin-band,
+    html[lang="ar"] .admin-band-name,
+    html[lang="ar"] .admin-band-tagline,
+    html[lang="ar"] .admin-welcome-eyebrow {
+        text-align: right;
+    }
+
     /* Stat cards — template .card: 6px radius + 1px border + shadow-sm,
        replacing Filament's rounded-xl + ring. */
     .fi-wi-stats-overview-stat {
@@ -284,6 +293,19 @@
     .fi-wi-stats-overview-stat-label-ctn {
         flex-direction: row-reverse;
         justify-content: space-between;
+    }
+
+    /* Arabic: text right-aligned, and the icon tile moves to the left so the
+       label starts at the right edge. `row-reverse` is physical, so it does
+       not follow the language on its own. */
+    html[lang="ar"] .fi-wi-stats-overview-stat-label-ctn {
+        flex-direction: row;
+    }
+
+    html[lang="ar"] .fi-wi-stats-overview-stat-label,
+    html[lang="ar"] .fi-wi-stats-overview-stat-value,
+    html[lang="ar"] .fi-wi-stats-overview-stat-description {
+        text-align: right;
     }
 
     .fi-wi-stats-overview-stat-label {
@@ -450,6 +472,38 @@
         }
     }
 
+    /* Unread lead rows — the inbox treatment: tinted row + leading accent
+       bar, so a new message reads as new before you reach the actions
+       column. Unlayered, so it beats Filament's @layer components row
+       background without !important (same trick as the rest of this file).
+       Tint is a 3.5% wash: enough to separate the row from its neighbours,
+       light enough that the 4.5:1 body text on it is unaffected. */
+    .fi-ta-table > tbody > .fi-ta-row.admin-row-unread {
+        background-color: rgba(29, 78, 216, 0.035);
+    }
+
+    .dark .fi-ta-table > tbody > .fi-ta-row.admin-row-unread {
+        background-color: rgba(96, 165, 250, 0.07);
+    }
+
+    /* Accent bar on the first cell — the unread marker proper, so the row
+       still reads as unread in dark mode and for anyone who cannot
+       distinguish the tint. */
+    .fi-ta-table > tbody > .fi-ta-row.admin-row-unread > *:first-child {
+        box-shadow: inset 3px 0 0 0 var(--admin-active-bg);
+    }
+
+    .dark .fi-ta-table > tbody > .fi-ta-row.admin-row-unread > *:first-child {
+        box-shadow: inset 3px 0 0 0 #60a5fa;
+    }
+
+    /* Hover must still win over the unread tint, or the row looks inert. */
+    @media (hover: hover) {
+        .fi-ta-table > tbody > .fi-ta-row.admin-row-unread:hover {
+            background-color: var(--admin-row-hover);
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .fi-ta-table > tbody > .fi-ta-row {
             transition: none;
@@ -483,4 +537,246 @@
         direction: ltr;
         unicode-bidi: isolate;
     }
+
+    /* The notification slide-over opens from the start edge, but Filament
+       pins it to the viewport (inset: 0) and stacks it at z-40, above the
+       sidebar (z-20). So it landed ON TOP of the sidebar and spilled into the
+       content. Three changes, all at `lg` and up:
+
+       1. Offset it by the sidebar width, so it sits beside the sidebar rather
+          than over it. `--sidebar-width` is set by Filament's layout, so this
+          tracks the real sidebar (20rem) rather than a hardcoded number.
+       2. Drop it below the sidebar's z-index, so it slides out from UNDER the
+          sidebar edge instead of over it — the sidebar stays fully visible and
+          the panel appears to emerge from behind it.
+       3. Start it below the topbar, so the panel fits under the navbar instead
+          of being tucked behind it. `--topbar-height` is the same variable the
+          topbar itself uses (re-pointed to 60px above), so the two stay in
+          step.
+
+       Below `lg` the sidebar is an off-canvas drawer, so the panel keeps the
+       full width and the default stacking. */
+    @media (min-width: 64rem) {
+        .fi-modal.fi-modal-slide-over.fi-modal-slide-over-from-start > .fi-modal-window-ctn > .fi-modal-window {
+            margin-inline-start: var(--sidebar-width);
+            margin-block-start: var(--topbar-height);
+            height: calc(100dvh - var(--topbar-height));
+        }
+
+        /* Under the sidebar (z-20), over the page content. */
+        .fi-modal.fi-modal-slide-over.fi-modal-slide-over-from-start > .fi-modal-window-ctn {
+            z-index: 10;
+        }
+
+        /* The backdrop must not dim the sidebar the panel now sits beside, nor
+           the topbar it now sits below. The overlay is a sibling of the window
+           container, not a child. */
+        .fi-modal.fi-modal-slide-over.fi-modal-slide-over-from-start > .fi-modal-close-overlay {
+            inset-inline-start: var(--sidebar-width);
+            inset-block-start: var(--topbar-height);
+            z-index: 10;
+        }
+    }
+
+    /* The bell lives at the top of the nav (above Dashboard), not in the
+       sidebar footer. Filament only renders it in the footer, so
+       sidebar-notifications.blade.php renders a second instance at
+       SIDEBAR_NAV_START and the footer one is hidden here — two live instances
+       would both answer the click and the panel would open twice.
+
+       The footer wrapper is `.fi-sidebar-footer > .fi-no-database`; hiding the
+       wrapper rather than the button keeps the footer's border-top from
+       floating above nothing when the user menu is also absent. */
+    .fi-sidebar-footer > .fi-no-database {
+        display: none;
+    }
+
+    /* With the bell hidden the footer holds nothing but its own border-top,
+       which renders as a stray rule across the bottom of the sidebar. Drop the
+       whole footer when it has no visible content left. `:not(:has(...))` keeps
+       it for the user menu if that is ever moved into the sidebar. */
+    .fi-sidebar-footer:not(:has(> :not(.fi-no-database))) {
+        display: none;
+    }
+
+    /* The nav-start bell sits above the nav groups, so it needs the same
+       inline padding as the nav items to line up with them, plus a rule and
+       spacing below to separate it from Dashboard. */
+    .fi-sidebar-nav > .fi-no-database {
+        padding-inline: 0.75rem;
+        margin-block-end: 0.75rem;
+        padding-block-end: 0.75rem;
+        border-block-end: 1px solid color-mix(in oklab, currentColor 10%, transparent);
+    }
+
+    /* Pagination is a 3-column grid (previous | per-page | next). On a phone
+       the "next" button stretches to fill its 1fr column and overflows the
+       viewport — measured 386px wide in a 390px window, right edge at 547.
+       Below 40rem, drop the grid and let the controls sit in a wrapping flex
+       row, so each button hugs its own content. */
+    @media (max-width: 40rem) {
+        .fi-pagination {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        /* The buttons are empty <button>s (icon-only, label is sr-only), so
+           with `min-width: auto` they stretch to fill the flex line. Pin them
+           to their content instead. */
+        .fi-pagination > .fi-pagination-previous-btn,
+        .fi-pagination > .fi-pagination-next-btn {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 0;
+        }
+    }
+
+    /* Stacked-on-mobile tables read as a flat list: rows are transparent with
+       only a hairline divider, so a record has no visible boundary and the
+       label/value pairs run together. Below 40rem, give each row a card —
+       surface, radius, padding, and a gap between cards — and tighten the
+       label/value pairing so a record is scannable at a glance.
+
+       Scoped to `max-width: 40rem` so the desktop table is untouched. */
+    @media (max-width: 40rem) {
+        .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody {
+            display: grid;
+            gap: 0.5rem;
+            padding-block: 0.25rem;
+        }
+
+        .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row {
+            display: block;
+            padding: 0.625rem 0.75rem;
+            border: 1px solid var(--admin-card-line);
+            border-radius: 0.75rem;
+            background-color: var(--admin-card-bg);
+            box-shadow: var(--admin-card-shadow);
+        }
+
+        /* Each field is one row: label on the start edge, value on the end
+           edge, so a card reads as a list of label/value pairs rather than a
+           stack of captions. The label and content are siblings inside the
+           cell, so the cell itself becomes the flex row. */
+        .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-cell:has(.fi-ta-cell-label) {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+        }
+
+        /* Fixed label column so every value starts at the same x — a ragged
+           start edge makes the values hard to scan down. `flex: none` stops the
+           label stretching; the value takes the rest. */
+        .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-cell-label {
+            flex: none;
+            inline-size: 7rem;
+            padding-block-start: 0;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
+            color: var(--admin-th-fg);
+        }
+
+        .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-cell-content {
+            flex: 1 1 auto;
+            min-inline-size: 0;
+            margin-block-start: 0;
+            font-size: 0.9375rem;
+            line-height: 1.5;
+        }
+
+        /* Separate the fields from each other without a rule per cell. */
+        .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-cell + .fi-ta-cell {
+            margin-block-start: 0.375rem;
+        }
+
+        /* The first field is the record's identity — give it weight so the eye
+           lands on it first. `:has()` skips the leading selection cell, which
+           is `:first-of-type` but carries no content. */
+        .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-cell:has(.fi-ta-cell-content):first-of-type .fi-ta-cell-content,
+        .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-selection-cell + .fi-ta-cell .fi-ta-cell-content {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* The actions cell sits at the foot of the card; a rule above it keeps
+           it from reading as another field. */
+        .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-cell:has(.fi-ta-actions) {
+            margin-block-start: 0.5rem;
+            padding-block-start: 0.5rem;
+            border-block-start: 1px solid var(--admin-card-line);
+        }
+
+        /* Unread keeps its accent bar, now inset to the card's rounded edge. */
+        .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row.admin-row-unread {
+            border-color: var(--admin-active-bg);
+        }
+
+        /* Filament absolutely positions the selection cell at the END edge
+           (`absolute end-4`, table.css:84). In an RTL card the end edge is the
+           left, so the checkbox sat opposite the right-aligned labels. Move it
+           to the START edge, which follows the language: right in Arabic, left
+           in English. */
+        .fi-ta-table.fi-ta-table-stacked-on-mobile > tbody > .fi-ta-row > .fi-ta-selection-cell {
+            inset-inline-end: auto;
+            inset-inline-start: 1rem;
+        }
+    }
 </style>
+
+@if (app()->getLocale() === 'ar')
+    {{-- Arabic table chrome. The toolbar, search field and pagination sit
+         OUTSIDE `.fi-ta-table` (they are siblings under `.fi-ta-ctn`), so the
+         table's own `direction` never reaches them — they stayed LTR with the
+         search on the left while the cells read right-to-left.
+
+         Applies at every width: these are the table's controls, not the
+         stacked-card layout. The panel chrome still stays LTR on purpose
+         (lang/vendor/filament-panels/ar/layout.php pins `direction` to ltr so
+         the sidebar and topbar never swap sides). --}}
+    <style>
+        .fi-ta-ctn .fi-ta-header-toolbar,
+        .fi-ta-ctn .fi-ta-search-field,
+        .fi-ta-ctn .fi-pagination {
+            direction: rtl;
+        }
+
+        /* The toolbar is `justify-content: space-between`, so flipping its
+           direction swaps the search field and the action buttons. */
+        .fi-ta-ctn .fi-ta-header-toolbar {
+            flex-direction: row;
+        }
+    </style>
+
+    <style>
+        @media (max-width: 40rem) {
+            .fi-ta-table.fi-ta-table-stacked-on-mobile {
+                direction: rtl;
+            }
+
+            /* The widget heading is a sibling of the table, not a descendant,
+               so the rule above never reaches it — it stayed left-aligned
+               above a right-to-left table. Dashboard only: the resource pages
+               have no table heading. */
+            .fi-wi-table .fi-ta-header-heading {
+                text-align: right;
+            }
+
+            /* Numbers, dates and prices keep LTR digit order inside the RTL
+               card — otherwise "2026-10-20" and "1,250,000" render reversed.
+               `direction: ltr` is deliberately NOT set here: it flips the
+               whole cell, so a value like "1 د.أ" puts the number on the left
+               and the Arabic unit on the right. `unicode-bidi: isolate` keeps
+               the digits in order without changing the cell's direction. */
+            .fi-ta-table.fi-ta-table-stacked-on-mobile .admin-num,
+            .fi-ta-table.fi-ta-table-stacked-on-mobile .fi-ta-text-item {
+                direction: inherit;
+                unicode-bidi: isolate;
+            }
+        }
+    </style>
+@endif

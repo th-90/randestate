@@ -83,6 +83,42 @@ class Property extends Model
     }
 
     /**
+     * Cover URL for the admin tables, or null when the file cannot be served
+     * from this origin.
+     *
+     * The demo fixtures are frontend assets (`frontend/public/properties/`),
+     * so their `/properties/pNN-1.webp` paths 404 on the backend origin the
+     * admin runs on; real uploads live on the `public` disk and resolve. The
+     * admin column pairs this with a placeholder, so a listing whose image is
+     * missing shows the placeholder instead of a broken-image icon.
+     *
+     * ponytail: one `file_exists` per row per render — fine for a paginated
+     * admin table (10–50 rows), and it is the only way to tell a served file
+     * from a dangling path without a schema change. Upgrade path if the list
+     * ever grows: store a resolved-URL column written on save.
+     */
+    public function getAdminImageUrlAttribute(): ?string
+    {
+        $url = $this->image_url;
+
+        if (blank($url)) {
+            return null;
+        }
+
+        // Absolute URLs (a CDN, or a future S3 disk) are trusted as-is.
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+
+        $relative = ltrim(preg_replace('#^/storage/#', '', $url), '/');
+
+        $exists = file_exists(public_path($relative))
+            || file_exists(storage_path('app/public/'.$relative));
+
+        return $exists ? $url : null;
+    }
+
+    /**
      * @return list<string>
      */
     public function galleryUrls(): array

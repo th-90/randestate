@@ -56,12 +56,12 @@ export function Header() {
     >
       {/* min-h + min-w-0: the full company name wraps on narrow screens
           instead of overflowing the fixed-height row.
-          dir="rtl": the site is Arabic-first, so the header row keeps one
-          physical layout in both languages, read right to left — logo at the
-          right edge, nav in RTL order, language/theme/menu toggles pinned to
-          the left. Forcing the direction (rather than following the page's)
-          means the toggles never jump sides when the language switches, and
-          DOM order still matches visual/tab order. */}
+          dir="rtl": the logo and the language/theme/menu toggles keep one
+          fixed physical position in both languages — logo at the right edge,
+          toggles at the left — so they never jump sides when the language
+          switches. Only the nav follows the language: its own dir is set from
+          `lang` below, so the tabs read right-to-left in Arabic and
+          left-to-right in English. */}
       <div dir="rtl" className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <Link to="/" className="flex min-w-0 items-center gap-2 text-lg font-bold text-accent">
           {/* Decorative: the site name below is the link's accessible name. */}
@@ -78,8 +78,15 @@ export function Header() {
 
         {/* lg, not md: at 768–1023 the row (logo + 5 links + 192px toggles)
             is ~200px over budget and the labels wrap inside the 64px bar.
-            Below lg the hamburger takes over. */}
-        <nav aria-label={t('nav.primary')} className="hidden items-center gap-1 lg:flex">
+            Below lg the hamburger takes over.
+            dir follows the language (not the row's forced rtl), so the tabs
+            read right-to-left in Arabic and left-to-right in English while the
+            logo and toggles stay put. */}
+        <nav
+          dir={lang === 'ar' ? 'rtl' : 'ltr'}
+          aria-label={t('nav.primary')}
+          className="hidden items-center gap-1 lg:flex"
+        >
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Contacts;
 
+use App\Filament\Concerns\HasUnreadLeadBadge;
 use App\Filament\Concerns\TranslatedModelLabels;
 use App\Filament\Resources\Contacts\Pages\ListContacts;
 use App\Filament\Resources\Contacts\Tables\ContactsTable;
@@ -15,6 +16,7 @@ use UnitEnum;
 
 class ContactResource extends Resource
 {
+    use HasUnreadLeadBadge;
     use TranslatedModelLabels;
 
     protected static ?string $model = Contact::class;

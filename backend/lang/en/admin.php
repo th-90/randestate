@@ -60,6 +60,7 @@ return [
     ],
 
     'stats' => [
+        'new_count' => ':count new',
         'listings' => 'Listings',
         'published_count' => ':count published',
         'featured' => 'Featured',
@@ -76,6 +77,7 @@ return [
 
     'table' => [
         'recent' => 'Recent Listings',
+        'id' => 'ID',
         'photo' => 'Photo',
         'title' => 'Title',
         'type' => 'Type',
@@ -131,6 +133,70 @@ return [
         'group' => 'Switch language',
         'switch_en' => 'Switch language to English',
         'switch_ar' => 'Switch language to Arabic',
+    ],
+
+    'notifications' => [
+        'view' => 'View',
+        'new_message' => 'New message',
+        'new_subscriber' => 'New subscriber',
+        'new_land_offer' => 'New land offer',
+        'new_property_request' => 'New property request',
+    ],
+
+    'pagination' => [
+        'previous' => 'Previous',
+        'next' => 'Next',
+    ],
+
+    /* Units appended to numeric cells. Kept separate from the column headers
+       so a unit can change without touching the label. */
+    'units' => [
+        'currency' => 'JOD',
+        'area' => 'm²',
+    ],
+
+    /* Table column headers. Keys are shared across resources — "Name",
+       "Type" and "Governorate" appear in several tables. */
+    'columns' => [
+        'active' => 'Active',
+        'added' => 'Added',
+        'area' => 'Area',
+        'area_from' => 'Area from',
+        'area_to' => 'Area to',
+        'area_m2' => 'Area (m²)',
+        'basin' => 'Basin',
+        'details' => 'Details',
+        'directorate' => 'Directorate',
+        'directorates' => 'Directorates',
+        'district' => 'District',
+        'email' => 'Email',
+        'featured' => 'Featured',
+        'governorate' => 'Governorate',
+        'key' => 'Key',
+        'listings' => 'Listings',
+        'location' => 'Location',
+        'mark_as_read' => 'Mark as read',
+        'message' => 'Message',
+        'name' => 'Name',
+        'name_ar' => 'Name (Arabic)',
+        'name_en' => 'Name (English)',
+        'phone' => 'Phone',
+        'photo' => 'Photo',
+        'plot' => 'Plot',
+        'price' => 'Price',
+        'price_from' => 'Price from',
+        'price_to' => 'Price to',
+        'published' => 'Published',
+        'received' => 'Received',
+        'service' => 'Service',
+        'subject' => 'Subject',
+        'subscribed' => 'Subscribed',
+        'title' => 'Title',
+        'type' => 'Type',
+        'updated' => 'Updated',
+        'value' => 'Value',
+        'views' => 'Views',
+        'village' => 'Village',
     ],
 
 ];

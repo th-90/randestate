@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Livewire\DatabaseNotifications;
 use App\Http\Middleware\SetSessionLocale;
+use Filament\Enums\DatabaseNotificationsPosition;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -33,6 +35,16 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('3rem')
             ->favicon(asset('favicon.png'))
             ->darkMode()
+            /*
+             * Bell + unread badge live in the sidebar footer, not the
+             * topbar: the two positions are exclusive in Filament
+             * (topbar.blade/sidebar.blade each gate on this enum), and the
+             * owner asked for the count where they actually navigate.
+             */
+            ->databaseNotifications(
+                livewireComponent: DatabaseNotifications::class,
+                position: DatabaseNotificationsPosition::Sidebar,
+            )
             ->colors([
                 /*
                  * Explicit shade map, not Color::hex(): Filament's generated
@@ -94,6 +106,10 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::GLOBAL_SEARCH_AFTER,
                 fn () => view('filament.panels.locale-switcher'),
+            )
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_NAV_START,
+                fn () => view('filament.panels.sidebar-notifications'),
             );
     }
 }

@@ -16,14 +16,15 @@ class PropertyTypesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
-                TextColumn::make('name_ar')->label('Name (Arabic)')->searchable()->sortable(),
-                TextColumn::make('name_en')->label('Name (English)')->searchable()->sortable(),
-                TextColumn::make('properties_count')->label('Listings')->counts('properties')->badge(),
-                IconColumn::make('is_active')->label('Active')->boolean(),
+                TextColumn::make('name_ar')->label(__('admin.columns.name_ar'))->searchable()->sortable(),
+                TextColumn::make('name_en')->label(__('admin.columns.name_en'))->searchable()->sortable(),
+                TextColumn::make('properties_count')->label(__('admin.columns.listings'))->counts('properties')->badge(),
+                IconColumn::make('is_active')->label(__('admin.columns.active'))->boolean(),
             ])
             ->filters([
-                TernaryFilter::make('is_active')->label('Active'),
+                TernaryFilter::make('is_active')->label(__('admin.columns.active')),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -261,6 +261,11 @@ class PropertyForm
                             ->getUploadedFileNameForStorageUsing(
                                 fn (BaseFileUpload $component, TemporaryUploadedFile $file): string => ImageUpload::storageName($file),
                             )
+                            ->saveUploadedFileUsing(function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
+                                $path = $component->saveUploadedFile($file);
+
+                                return ImageUpload::watermarkStored($path, $component->getDiskName());
+                            })
                             ->helperText(__('admin.form.helper_cover'))
                             ->columnSpanFull(),
 
@@ -276,6 +281,11 @@ class PropertyForm
                             ->getUploadedFileNameForStorageUsing(
                                 fn (BaseFileUpload $component, TemporaryUploadedFile $file): string => ImageUpload::storageName($file),
                             )
+                            ->saveUploadedFileUsing(function (BaseFileUpload $component, TemporaryUploadedFile $file): ?string {
+                                $path = $component->saveUploadedFile($file);
+
+                                return ImageUpload::watermarkStored($path, $component->getDiskName());
+                            })
                             ->reorderable()
                             ->columnSpanFull(),
 

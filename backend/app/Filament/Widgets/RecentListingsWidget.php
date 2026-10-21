@@ -3,7 +3,6 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Property;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -26,12 +25,33 @@ class RecentListingsWidget extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(Property::query())
+            ->stackedOnMobile()
+            /*
+             * `seq` is the listing's chronological position (1..N), computed
+             * by a window function rather than stored: deleting a listing
+             * closes the gap on the next render, with no renumbering job and
+             * no risk of the stored value drifting from reality. `id` is the
+             * tiebreak because created_at is not unique across seeded rows.
+             *
+             * ponytail: MySQL 8+ / SQLite 3.25+ only (both fine here). If a
+             * MySQL 5.7 target ever appears, fall back to a stored column
+             * maintained on delete.
+             */
+            ->query(
+                Property::query()->selectRaw(
+                    'properties.*, ROW_NUMBER() OVER (ORDER BY created_at ASC, id ASC) as seq'
+                )
+            )
             ->columns([
-                ImageColumn::make('images')
-                    ->label(__('admin.table.photo'))
-                    ->disk('public')
-                    ->circular(),
+                /*
+                 * The chronological number, not the primary key: the owner
+                 * refers to listings as "listing 12", and wants that to mean
+                 * the 12th listing, not a database id with gaps in it.
+                 */
+                TextColumn::make('seq')
+                    ->label(__('admin.table.id'))
+                    ->sortable()
+                    ->extraAttributes(['class' => 'admin-num']),
 
                 TextColumn::make('title')
                     ->label(__('admin.table.title'))
@@ -52,7 +72,7 @@ class RecentListingsWidget extends TableWidget
                     ->label(__('admin.table.price'))
                     ->sortable()
                     ->extraAttributes(['class' => 'admin-num'])
-                    ->formatStateUsing(fn (string $state): string => number_format((float) $state).' JOD'),
+                    ->formatStateUsing(fn (string $state): string => number_format((float) $state).' '.__('admin.units.currency')),
 
                 TextColumn::make('is_published')
                     ->label(__('admin.table.status'))
